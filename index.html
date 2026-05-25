@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>BLE Resmî Talep Formu</title>
+    <style>
+        :root {
+            --bg-color: #F5F5F7;
+            --card-bg: #FFFFFF;
+            --text-main: #1D1D1F;
+            --text-secondary: #86868B;
+            --accent-blue: #007AFF;
+            --accent-red: #FF3B30;
+            --border-color: #D2D2D7;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            background-color: var(--card-bg);
+            width: 100%;
+            max-width: 400px;
+            border-radius: 24px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.05);
+            padding: 32px 24px;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .logo {
+            font-size: 28px;
+            font-weight: 700;
+            letter-spacing: -0.5px;
+            margin-bottom: 5px;
+        }
+
+        .subtitle {
+            font-size: 12px;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            font-weight: 500;
+        }
+
+        .document-text {
+            font-size: 15px;
+            line-height: 1.6;
+            margin-bottom: 30px;
+            padding: 20px;
+            background-color: var(--bg-color);
+            border-radius: 16px;
+            text-align: justify;
+            color: var(--text-main);
+        }
+
+        .input-group {
+            margin-bottom: 20px;
+        }
+
+        .input-group label {
+            display: block;
+            font-size: 14px;
+            font-weight: 600;
+            margin-bottom: 12px;
+            color: var(--text-main);
+        }
+
+        .radio-container {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .radio-option {
+            display: flex;
+            align-items: center;
+            padding: 16px;
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .radio-option:has(input:checked) {
+            border-color: var(--accent-blue);
+            background-color: rgba(0, 122, 255, 0.03);
+        }
+
+        .radio-option input[type="radio"] {
+            margin-right: 12px;
+            width: 20px;
+            height: 20px;
+            accent-color: var(--accent-blue);
+        }
+
+        .radio-text {
+            font-size: 15px;
+            font-weight: 500;
+        }
+
+        #reason-container {
+            display: none;
+            margin-top: 16px;
+        }
+
+        textarea {
+            width: 100%;
+            height: 100px;
+            padding: 16px;
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            font-size: 15px;
+            resize: none;
+            outline: none;
+            transition: border-color 0.2s ease;
+            font-family: inherit;
+        }
+
+        textarea:focus {
+            border-color: var(--accent-blue);
+        }
+
+        .btn-submit {
+            width: 100%;
+            padding: 18px;
+            background-color: var(--text-main);
+            color: white;
+            border: none;
+            border-radius: 14px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background-color 0.2s ease;
+            margin-top: 10px;
+        }
+
+        .btn-submit:hover {
+            background-color: #000000;
+        }
+
+        .btn-submit:active {
+            transform: scale(0.98);
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="header">
+        <div class="logo">BLE</div>
+        <div class="subtitle">Behavioral and Lacanian Economics</div>
+    </div>
+
+    <div class="document-text" id="official-text">
+        <strong id="date-range">[Başlangıç] - [Bitiş]</strong> tarihleri arasındaki 
+        <strong id="project-name">[Proje/Konu]</strong> finansalları için 
+        <strong id="amount">[Tutar] TL</strong> hibenin 
+        <strong id="deadline">[Tarih ve Saat]</strong>'e kadar havalesi talebimizi saygılarımızla arz ederiz.
+    </div>
+
+    <div class="input-group">
+        <label>Karar Bildirimi</label>
+        <div class="radio-container" id="decision-options">
+            
+            <label class="radio-option">
+                <input type="radio" name="decision" value="Onay - Hibe" required onchange="toggleReason()">
+                <span class="radio-text">Talebi Hibe Olarak Onaylıyorum</span>
+            </label>
+
+            <label class="radio-option" id="loan-option" style="display: none;">
+                <input type="radio" name="decision" value="Onay - Kredi (%3 Faizli)" onchange="toggleReason()">
+                <span class="radio-text">Aylık %3 Faizli Kredi Olarak Onaylıyorum</span>
+            </label>
+
+            <label class="radio-option" style="border-color: rgba(255, 59, 48, 0.3);">
+                <input type="radio" name="decision" value="Ret" onchange="toggleReason()">
+                <span class="radio-text" style="color: var(--accent-red);">Talebi Reddediyorum</span>
+            </label>
+
+        </div>
+    </div>
+
+    <div class="input-group" id="reason-container">
+        <label for="reject-reason">Gerekçe (Zorunlu)</label>
+        <textarea id="reject-reason" placeholder="Lütfen ret gerekçesini detaylıca belirtiniz..."></textarea>
+    </div>
+
+    <button class="btn-submit" onclick="submitForm()">Kararı İlet</button>
+</div>
+
+<script>
+    // Kullanıcı Ayarları (Bu alanları kendi ihtiyaçlarınıza göre doldurun)
+    const WHATSAPP_NUMBER = "905XXXXXXXXX"; // Kendi telefon numaranızı ülke koduyla (örn: 905...) girin
+
+    // Formu URL parametrelerine göre dinamik doldurma
+    window.onload = function() {
+        const urlParams = new URLSearchParams(window.location.search);
+        
+        // Opsiyonel Kredi Seçeneğini Gösterme Mantığı (?kredi=var)
+        if(urlParams.get('kredi') === 'var') {
+            document.getElementById('loan-option').style.display = 'flex';
+        }
+
+        // Metin boşluklarını doldurma (Varsayılan değerler düşülebilir)
+        document.getElementById('date-range').innerText = urlParams.get('tarih') || "1 Haziran - 30 Haziran";
+        document.getElementById('project-name').innerText = urlParams.get('proje') || "Operasyonel Faaliyet";
+        document.getElementById('amount').innerText = urlParams.get('tutar') || "50.000";
+        document.getElementById('deadline').innerText = urlParams.get('son_tarih') || "Cuma 17:00";
+    };
+
+    function toggleReason() {
+        const decision = document.querySelector('input[name="decision"]:checked').value;
+        const reasonContainer = document.getElementById('reason-container');
+        const reasonInput = document.getElementById('reject-reason');
+
+        if (decision === 'Ret') {
+            reasonContainer.style.display = 'block';
+            reasonInput.setAttribute('required', 'true');
+        } else {
+            reasonContainer.style.display = 'none';
+            reasonInput.removeAttribute('required');
+            reasonInput.value = ''; // Alanı temizle
+        }
+    }
+
+    function submitForm() {
+        const selectedOption = document.querySelector('input[name="decision"]:checked');
+        
+        if (!selectedOption) {
+            alert("Lütfen bir karar seçiniz.");
+            return;
+        }
+
+        const decisionValue = selectedOption.value;
+        const reasonValue = document.getElementById('reject-reason').value.trim();
+
+        if (decisionValue === 'Ret' && reasonValue === '') {
+            alert("Ret kararı için gerekçe belirtilmesi zorunludur.");
+            return;
+        }
+
+        const formalRequestText = document.getElementById('official-text').innerText;
+        
+        // Resmî WhatsApp Mesaj Şablonu
+        let message = `*BLE Yönetim Kurulu'na Bildirim*\n\n`;
+        message += `_İlgili Talep:_\n"${formalRequestText}"\n\n`;
+        message += `*Karar:* ${decisionValue}\n`;
+        
+        if (decisionValue === 'Ret') {
+            message += `*Gerekçe:* ${reasonValue}\n`;
+        }
+
+        message += `\n_Bu mesaj sistem tarafından otomatik olarak oluşturulmuştur._`;
+
+        const encodedMessage = encodeURIComponent(message);
+        const whatsappURL = `https://wa.me/${905307691185}?text=${encodedMessage}`;
+
+        // Alıcıyı WhatsApp'a yönlendir
+        window.location.href = whatsappURL;
+    }
+</script>
+</body>
+</html>
